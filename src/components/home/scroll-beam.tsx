@@ -131,8 +131,10 @@ export function ScrollBeam() {
 
       if (flight && flight.to <= target) return; // let it land, then continue
       if (flight) {
+        /* Read before land(), which clears the flight. */
+        const interrupted = flight.to;
         land();
-        setLit(flight.to, false);
+        setLit(interrupted, false);
       }
 
       const plan = planHop(arrived, target);

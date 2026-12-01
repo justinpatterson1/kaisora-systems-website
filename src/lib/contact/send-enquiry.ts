@@ -7,12 +7,15 @@ import { SERVICE_OPTIONS } from "@/lib/content/services";
 
 import { composeEnquiryEmail } from "./compose-email";
 import {
+  CONTACT_METHODS,
   ENQUIRY_FIELDS,
   MAX_LENGTH,
+  NEEDS_PHONE,
   TRAP_FIELD,
   type EnquiryField,
   type EnquiryState,
   type EnquiryValues,
+  type ContactMethod,
 } from "./enquiry";
 import { FEATURE_FIELD, OFFER_FIELD, parseInterests } from "./interest-ids";
 
@@ -38,6 +41,11 @@ const DEFAULT_FROM = "Kaisora Systems website <website@kaisorasystems.com>";
 /* Deliberately loose: the browser's `type="email"` does the strict check, and
    Resend rejects what isn't deliverable. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/* Digits with the usual separators, e.g. "+1 (868) 555-0123" or "555 0123";
+   at least seven digits, which is a local Trinidad and Tobago number. */
+const PHONE_PATTERN = /^\+?[\d\s().-]+$/;
+const MIN_PHONE_DIGITS = 7;
 
 export async function sendEnquiry(
   _previous: EnquiryState,
@@ -147,6 +155,21 @@ function validate(values: EnquiryValues): Partial<Record<EnquiryField, string>> 
   else if (!EMAIL_PATTERN.test(values.email)) errors.email = "That email doesn't look right.";
   if (!values.message) errors.message = "Tell us a little about the project.";
   else if (values.message.length < 10) errors.message = "A sentence or two helps us reply properly.";
+  if (values.phone) {
+    const digits = values.phone.replace(/\D/g, "").length;
+    if (!PHONE_PATTERN.test(values.phone) || digits < MIN_PHONE_DIGITS) {
+      errors.phone = "That number doesn't look right. Include the area code if you're outside Trinidad and Tobago.";
+    }
+  }
+  /* Blank means the default, email. */
+  if (values.contactBy && !CONTACT_METHODS.some((method) => method.value === values.contactBy)) {
+    errors.contactBy = "Pick one of the listed options.";
+  } else if (NEEDS_PHONE.includes(values.contactBy as ContactMethod) && !values.phone && !errors.phone) {
+    errors.phone =
+      values.contactBy === "whatsapp"
+        ? "Add your WhatsApp number so we can message you."
+        : "Add a number so we can call you.";
+  }
   if (values.service && !SERVICE_OPTIONS.includes(values.service)) {
     errors.service = "Pick one of the listed options.";
   }

@@ -1,6 +1,13 @@
-import { ArrowIcon, GitHubIcon, LinkedInIcon, MailIcon, WhatsAppIcon } from "@/components/icons";
+import { ArrowIcon, GitHubIcon, InstagramIcon, LinkedInIcon, MailIcon, WhatsAppIcon } from "@/components/icons";
 import { Reveal } from "@/components/ui";
-import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL, WHATSAPP_URL } from "@/lib/content/contact";
+import {
+  CONTACT_EMAIL,
+  GITHUB_URL,
+  INSTAGRAM_URL,
+  LINKEDIN_URL,
+  REPLY_TIME,
+  WHATSAPP_URL,
+} from "@/lib/content/contact";
 import { SITE_NAME, STUDIO_LOCATION } from "@/lib/content/profile";
 
 import { AttachedInterests } from "./attached-interests";
@@ -38,7 +45,7 @@ export function SiteFooter() {
       </h2>
       <p className="contact-lede">
         Tell us what you&apos;re trying to build, or what&apos;s slowing
-        your business down. We&apos;ll reply with honest next steps:
+        your business down. We&apos;ll reply {REPLY_TIME} with honest next steps:
         what it takes, what it costs to run, and whether it&apos;s worth
         building at all.
       </p>
@@ -120,6 +127,11 @@ export function SiteFooter() {
           {WHATSAPP_URL !== null && (
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (opens in a new tab)">
               <WhatsAppIcon />
+            </a>
+          )}
+          {INSTAGRAM_URL !== null && (
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)">
+              <InstagramIcon />
             </a>
           )}
           <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">

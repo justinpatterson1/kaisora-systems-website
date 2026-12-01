@@ -1,6 +1,7 @@
 import {
   CONTACT_EMAIL,
   GITHUB_URL,
+  INSTAGRAM_URL,
   LINKEDIN_URL,
   WHATSAPP_NUMBER,
 } from "@/lib/content/contact";
@@ -27,8 +28,8 @@ import { PRODUCTION_URL } from "@/lib/site-url";
  * localhost `@id` would be meaningless.
  *
  * The LinkedIn and GitHub profiles are Justin's own, so they are the
- * founder's `sameAs`, not the studio's. Add a company LinkedIn page to the
- * organization's `sameAs` if one is ever created.
+ * founder's `sameAs`; the Instagram account is the studio's. Add a company
+ * LinkedIn page to the organization's `sameAs` if one is ever created.
  */
 
 const ORG_ID = `${PRODUCTION_URL}/#organization`;
@@ -61,6 +62,7 @@ const organization = {
   address: { "@type": "PostalAddress", addressCountry: "TT" },
   areaServed: TRINIDAD_AND_TOBAGO,
   founder: { "@id": PERSON_ID },
+  ...(INSTAGRAM_URL && { sameAs: [INSTAGRAM_URL] }),
   knowsAbout: SERVICES.map((service) => service.title),
   ...(CONTACT_EMAIL && {
     contactPoint: {

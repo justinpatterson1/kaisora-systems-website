@@ -1,6 +1,6 @@
 import type { Feature, Offer } from "@/lib/content/catalogue";
 
-import { ENQUIRY_FIELDS, type EnquiryField, type EnquiryValues } from "./enquiry";
+import { CONTACT_METHODS, ENQUIRY_FIELDS, type EnquiryField, type EnquiryValues } from "./enquiry";
 
 /**
  * The notification Kaisora receives for each enquiry, as plain text and HTML.
@@ -16,6 +16,8 @@ export type EnquiryInterests = {
 const LABELS: Record<EnquiryField, string> = {
   name: "Name",
   email: "Email",
+  phone: "Phone / WhatsApp",
+  contactBy: "Reach them by",
   company: "Company",
   service: "Interested in",
   message: "Message",
@@ -29,7 +31,7 @@ export function composeEnquiryEmail(
 ): EnquiryEmail {
   const details: [string, string][] = ENQUIRY_FIELDS.filter(
     (field) => field !== "message" && values[field],
-  ).map((field) => [LABELS[field], values[field]]);
+  ).map((field) => [LABELS[field], display(field, values[field])]);
 
   if (offers.length > 0) {
     details.push(["Offers", offers.map((offer) => offer.title).join(", ")]);
@@ -75,6 +77,12 @@ ${featureList}
     text,
     html,
   };
+}
+
+/** The contact method's label rather than its stored value. */
+function display(field: EnquiryField, value: string): string {
+  if (field !== "contactBy") return value;
+  return CONTACT_METHODS.find((method) => method.value === value)?.label ?? value;
 }
 
 export function escapeHtml(value: string): string {

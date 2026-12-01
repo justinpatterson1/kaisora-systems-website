@@ -26,6 +26,8 @@ const send = vi.mocked(sendEnquiry);
 afterEach(() => {
   cleanup();
   send.mockReset();
+  /* Picks persist per tab; each test starts a fresh visit. */
+  sessionStorage.clear();
 });
 
 function renderPage() {
@@ -41,7 +43,7 @@ function renderPage() {
   );
 }
 
-const draft = () => within(screen.getByRole("complementary", { name: "your-system" }));
+const draft = () => within(screen.getByRole("complementary", { name: "Your system" }));
 const attached = () => within(screen.getByRole("group", { name: /Attached to your message/ }));
 const checkbox = (name: string) => screen.queryByRole("checkbox", { name: new RegExp(`^${name}`) });
 
@@ -54,6 +56,20 @@ function fillForm() {
 }
 
 describe("feature catalogue and enquiry", () => {
+  it("keeps picks through a reload", async () => {
+    renderPage();
+    fireEvent.click(checkbox("Inventory and stock alerts")!);
+    fireEvent.click(screen.getByRole("link", { name: "Discuss my store" }));
+
+    /* A full-page navigation or refresh: a new provider in the same tab. */
+    cleanup();
+    renderPage();
+
+    await waitFor(() => expect((checkbox("Inventory and stock alerts") as HTMLInputElement).checked).toBe(true));
+    expect(attached().getByText("Kaisora Commerce")).toBeTruthy();
+    expect((screen.getByLabelText(/What do you need/) as HTMLSelectElement).value).toBe("E-commerce");
+  });
+
   it("renders every feature with what it needs before any interaction", () => {
     renderPage();
     for (const feature of FEATURES) {
@@ -72,7 +88,7 @@ describe("feature catalogue and enquiry", () => {
     expect(checkbox("Inventory and stock alerts")).toBeNull();
     expect(screen.getByText(/^Showing \d+ of 18 features$/)).toBeTruthy();
     expect(draft().getByText("Inventory and stock alerts")).toBeTruthy();
-    expect(draft().getByText("2 modules")).toBeTruthy();
+    expect(draft().getByText("2 features")).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Find a feature"), { target: { value: "zzz" } });
     expect(screen.getByText(/No features match “zzz” in Operations/)).toBeTruthy();
@@ -90,10 +106,10 @@ describe("feature catalogue and enquiry", () => {
 
     fireEvent.click(draft().getByRole("button", { name: "Remove Owner dashboard" }));
     expect((checkbox("Owner dashboard") as HTMLInputElement).checked).toBe(false);
-    expect(draft().getByText("1 module")).toBeTruthy();
+    expect(draft().getByText("1 feature")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
-    expect(draft().getByText("0 modules")).toBeTruthy();
+    expect(draft().getByText("0 features")).toBeTruthy();
     expect(attached().getByText(/Nothing attached yet/)).toBeTruthy();
   });
 
@@ -136,7 +152,7 @@ describe("feature catalogue and enquiry", () => {
     expect(data.getAll("feature")).toEqual(["inventory-alerts", "order-notifications"]);
 
     await screen.findByText(/your message is on its way/);
-    expect(draft().getByText("0 modules")).toBeTruthy();
+    expect(draft().getByText("0 features")).toBeTruthy();
   });
 
   it("keeps the automation journey's interests when sending fails", async () => {
@@ -147,6 +163,8 @@ describe("feature catalogue and enquiry", () => {
       values: {
         name: "Sherry Baptiste",
         email: "sherry@example.com",
+        phone: "",
+        contactBy: "email",
         company: "",
         service: "",
         message: "We sell jewellery and track stock in a spreadsheet.",

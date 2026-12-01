@@ -53,8 +53,18 @@ Kaisora is an engineering-led studio, run by its founder, that builds systems me
 - Case studies link to the live site only, never to a project's repository (owner decision, 2026-10-28).
 - **Financial Data Automation, Market Pricing Automation, Revenue Processing Engine**: the founder's prior professional work, not Kaisora client work. Show them honestly as founder experience, and also as capability examples ("what we can build, based on this experience"). Never present them as Kaisora clients. Keep them generalized: no employer, vendor or system names, no figures.
 - Founder photo in `public/images/about/`.
+- **Testimonials** go in `src/lib/content/testimonials.ts`, only with the client's approved wording and attribution; the list is empty until one exists, and nothing renders while it is.
 - **Absent, never fabricate:** testimonials, client logos, metrics or impact figures, team members beyond the founder, and completion dates for credentials.
 - **Pricing (approved by the owner 2026-11-06):** starting prices in TT dollars for three offers only: Kaisora Business Website from TT$1,000 (single-page website), Kaisora Commerce from TT$6,000 (base build, modules quoted separately) and Kaisora Care from TT$500 a month. Workflow Automation and custom work have no published price. Never invent or extrapolate other prices, and keep prices out of structured data.
+
+## Commercial Terms
+
+Standard positions, set by the owner 2026-11-30 and stated in the FAQ. A proposal can vary them, and says so when it does.
+
+- **Ownership:** once the final invoice is paid, the client owns the domain, logins, content and code, and all of it is handed over. Third-party services stay under their own terms.
+- **Payment:** a 50% deposit to start, the balance due before launch. Kaisora Care is a separate monthly fee.
+- **Reply time:** every enquiry is answered within one business day (`REPLY_TIME` in `src/lib/content/contact.ts`).
+- **Plain language:** the homepage system panel describes each part in a business owner's words; technology names stay in the case studies.
 
 ## Product Principles
 

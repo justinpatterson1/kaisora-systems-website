@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CASE_STUDIES, caseStudyHref } from "./case-studies";
-import { FAQS, FEATURES, OFFER_IDS, OFFERS, SOLUTIONS, type Evidence } from "./catalogue";
+import { FAQS, FEATURES, OFFER_IDS, OFFERS, type Evidence } from "./catalogue";
 import { SERVICE_OPTIONS } from "./services";
 
 /* The catalogue is also the enquiry's allowlist, so its integrity is
@@ -11,7 +11,6 @@ describe("catalogue integrity", () => {
     const featureIds = FEATURES.map((feature) => feature.id);
     expect(new Set(featureIds).size).toBe(featureIds.length);
     expect(OFFERS.map((offer) => offer.id)).toEqual([...OFFER_IDS]);
-    expect(new Set(SOLUTIONS.map((solution) => solution.id)).size).toBe(SOLUTIONS.length);
   });
 
   it("gives every feature a description and what it needs", () => {
@@ -30,8 +29,8 @@ describe("catalogue integrity", () => {
   });
 
   it("only fills the form's service select with options it accepts", () => {
-    for (const solution of SOLUTIONS) {
-      expect(SERVICE_OPTIONS, solution.id).toContain(solution.service);
+    for (const offer of OFFERS) {
+      expect(SERVICE_OPTIONS, offer.id).toContain(offer.service);
     }
   });
 

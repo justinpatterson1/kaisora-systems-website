@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_INTERESTS, interestReducer, type InterestAction, type InterestState } from "./interests";
+import {
+  EMPTY_INTERESTS,
+  interestReducer,
+  parseInterestState,
+  type InterestAction,
+  type InterestState,
+} from "./interests";
 
 const run = (...actions: InterestAction[]): InterestState =>
   actions.reduce(interestReducer, EMPTY_INTERESTS);
@@ -91,5 +97,41 @@ describe("interestReducer", () => {
       { type: "reset" },
     );
     expect(state).toEqual(EMPTY_INTERESTS);
+  });
+});
+
+describe("parseInterestState", () => {
+  it("keeps known picks, in catalogue order", () => {
+    expect(
+      parseInterestState({
+        primaryService: "E-commerce",
+        offerIds: ["care", "commerce"],
+        featureIds: ["order-notifications", "inventory-alerts"],
+      }),
+    ).toEqual({
+      primaryService: "E-commerce",
+      offerIds: ["commerce", "care"],
+      featureIds: ["inventory-alerts", "order-notifications"],
+    });
+  });
+
+  it("drops anything it doesn't recognise", () => {
+    expect(
+      parseInterestState({
+        primaryService: "Free hosting forever",
+        offerIds: ["commerce", "made-up", 42],
+        featureIds: "inventory-alerts",
+      }),
+    ).toEqual({ primaryService: "", offerIds: ["commerce"], featureIds: [] });
+  });
+
+  it("rejects values that aren't stored state", () => {
+    expect(parseInterestState(null)).toBeNull();
+    expect(parseInterestState("commerce")).toBeNull();
+  });
+
+  it("leaves the state alone when a restore has nothing usable", () => {
+    const state = run({ type: "add-offer", id: "commerce" });
+    expect(interestReducer(state, { type: "restore", state: null })).toBe(state);
   });
 });

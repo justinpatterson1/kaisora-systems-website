@@ -43,7 +43,7 @@ const JUNCTIONS: readonly [number, number][] = [
 
 export function SystemPanel() {
   return (
-    <figure className="system" aria-labelledby="system-title">
+    <figure className="system" aria-labelledby="system-title" aria-describedby="system-caption">
       <div className="system-head">
         <p id="system-title" className="system-title mono">
           <span className="live-dot" aria-hidden />
@@ -64,7 +64,7 @@ export function SystemPanel() {
           ))}
           <span className="graph-pulse" aria-hidden />
           <span className="graph-pulse" aria-hidden />
-          <ol className="graph-main-list" aria-label="Request path">
+          <ol className="graph-main-list" aria-label="How an order travels">
             {SYSTEM_PATH.map((node) => (
               <li key={node.label}>
                 <Node node={node} />
@@ -105,7 +105,7 @@ export function SystemPanel() {
               aria-hidden
             />
           ))}
-          <ul className="graph-branch" aria-label="Services called by the API routes">
+          <ul className="graph-branch" aria-label="Services the store uses">
             {SYSTEM_SERVICES.map((node) => (
               <li key={node.label}>
                 <Node node={node} />

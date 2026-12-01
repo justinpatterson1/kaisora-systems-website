@@ -200,6 +200,17 @@ export function CloseIcon(p: IconProps) {
   );
 }
 
+/** The mobile menu's toggle. */
+export function MenuIcon(p: IconProps) {
+  return (
+    <svg {...STROKE} strokeWidth={2} {...p}>
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
+    </svg>
+  );
+}
+
 /** Opens a disclosure; turned 45° it reads as close. The FAQ uses it. */
 export function PlusIcon(p: IconProps) {
   return (

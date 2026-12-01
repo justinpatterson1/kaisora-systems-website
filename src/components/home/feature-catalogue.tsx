@@ -13,7 +13,6 @@ import {
   getFeature,
   type Feature,
 } from "@/lib/content/catalogue";
-import { START_PROJECT_HREF } from "@/lib/content/nav";
 
 /**
  * "Build your system": the feature index on the left, and on the right a
@@ -78,7 +77,7 @@ export function FeatureCatalogue() {
           )}
           {picked.length > 0 && (
             <a href="#your-system" className="text-button catalogue-jump">
-              {picked.length} picked · View your system
+              {picked.length} picked · See your system
             </a>
           )}
         </div>
@@ -100,7 +99,7 @@ export function FeatureCatalogue() {
             return (
               <section key={category} className="catalogue-group" aria-labelledby={`layer-${category}`}>
                 <div className="catalogue-group-head">
-                  <h3 id={`layer-${category}`}>{CATEGORY_LABELS[category]}</h3>
+                  <h2 id={`layer-${category}`}>{CATEGORY_LABELS[category]}</h2>
                   <span>{rows.length}</span>
                 </div>
                 <ul>
@@ -121,12 +120,12 @@ export function FeatureCatalogue() {
 
       <aside id="your-system" className="draft" aria-labelledby="draft-title">
         <div className="draft-head">
-          <h3 id="draft-title" className="draft-title">
+          <h2 id="draft-title" className="draft-title">
             <span className={picked.length > 0 ? "live-dot" : "draft-dot"} aria-hidden />
-            your-system
-          </h3>
+            Your system
+          </h2>
           <span className="draft-count">
-            {picked.length} {picked.length === 1 ? "module" : "modules"}
+            {picked.length} {picked.length === 1 ? "feature" : "features"}
           </span>
         </div>
 
@@ -134,7 +133,7 @@ export function FeatureCatalogue() {
           {picked.length === 0 ? (
             <div className="draft-empty">
               <p>
-                Tick features and they&apos;ll appear here as parts of one
+                Tick features and they&apos;ll appear here, grouped into one
                 system, with what each needs from you.
               </p>
               <ul aria-hidden>
@@ -150,12 +149,11 @@ export function FeatureCatalogue() {
                 if (nodes.length === 0) return null;
                 return (
                   <li key={category} className="draft-layer">
-                    <span className="draft-layer-name">{category}</span>
+                    <span className="draft-layer-name">{CATEGORY_LABELS[category]}</span>
                     <ul>
                       {nodes.map((feature) => (
                         <li key={feature.id} className="draft-node">
                           <span className="draft-node-title">{feature.title}</span>
-                          <span className="draft-node-id">{feature.id}</span>
                           <button
                             type="button"
                             className="draft-remove"
@@ -188,8 +186,9 @@ export function FeatureCatalogue() {
               <button type="button" className="text-button" onClick={() => dispatch({ type: "clear-features" })}>
                 Clear all
               </button>
-              <a href={START_PROJECT_HREF} className="btn btn-primary btn-sm">
-                Discuss selected features
+              {/* The contact section is on this page too, so stay here. */}
+              <a href="#contact" className="btn btn-primary btn-sm">
+                Send these with my message
                 <ArrowIcon width={14} height={14} />
               </a>
             </div>

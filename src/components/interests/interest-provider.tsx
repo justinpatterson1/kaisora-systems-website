@@ -1,7 +1,17 @@
 "use client";
 
 import { track } from "@vercel/analytics";
-import { createContext, useCallback, useContext, useMemo, useReducer, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { getFeature, getOffer } from "@/lib/content/catalogue";
 import {
@@ -17,10 +27,16 @@ type InterestContextValue = InterestState & {
 
 const InterestContext = createContext<InterestContextValue | null>(null);
 
+/** Per tab, so picks survive a reload or a full-page link but not a new visit. */
+const STORAGE_KEY = "kaisora-interests";
+
 /**
  * Holds the visitor's offer, service and feature picks for the visit, so the
  * cards, the feature catalogue and the enquiry form share one set. Mounted in
- * the root layout, so picks survive moving to a case study and back.
+ * the root layout, so picks survive moving to a case study and back, and
+ * mirrored to sessionStorage, so a reload or a full-page link keeps them too.
+ * Stored picks are read after mount, so the server and first client render
+ * agree.
  *
  * Every change is announced once through a polite live region, and reported
  * to analytics as catalogue IDs only (never anything the visitor typed).
@@ -34,6 +50,32 @@ export function InterestProvider({ children }: { children: ReactNode }) {
     const message = describe(action);
     if (message) setAnnouncement(message);
     report(action);
+  }, []);
+
+  /* Save every change, then restore once. Save is declared first so on mount
+     it runs before the restore and skips: the empty initial state never
+     overwrites stored picks. */
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      /* Private mode or full storage: picks last for this page only. */
+    }
+  }, [state]);
+
+  useEffect(() => {
+    /* Once only: Strict Mode re-runs effects, and by then storage may hold
+       the empty state the save above wrote in between. */
+    if (restored.current) return;
+    try {
+      const stored = sessionStorage.getItem(STORAGE_KEY);
+      if (stored) rawDispatch({ type: "restore", state: JSON.parse(stored) });
+    } catch {
+      /* Blocked or corrupt storage: start empty. */
+    }
+    restored.current = true;
   }, []);
 
   const value = useMemo(() => ({ ...state, dispatch }), [state, dispatch]);

@@ -25,6 +25,12 @@ import {
 export const CONTACT_EMAIL: string | null = "info@kaisorasystems.com";
 
 /**
+ * How soon an enquiry gets an answer. A commitment, set by the owner
+ * 2026-11-30: change it here if it ever can't be kept.
+ */
+export const REPLY_TIME = "within one business day";
+
+/**
  * Confirmed by the owner 2026-09-26. Shared with the Hero, Selected Work and
  * the case-study pages so they cannot drift apart.
  */
@@ -35,11 +41,10 @@ export const LINKEDIN_URL =
   "https://www.linkedin.com/in/justin-patterson-691532259/";
 
 /**
- * TODO(Justin): the Instagram profile URL, if it should be listed at all
- * (open-issues.md #4). Prompt 19 puts Email, LinkedIn and GitHub first and
- * rules out invented profile links, so the row is hidden until this is set.
+ * The studio's Instagram, supplied by the owner 2026-11-06. Stored without
+ * the share link's `xtok` / `utm_source` tracking parameters.
  */
-const INSTAGRAM_URL: string | null = null;
+export const INSTAGRAM_URL: string | null = "https://www.instagram.com/kaisorasystems/";
 
 /**
  * The business WhatsApp number, from the `WHATSAPP_NUMBER` env var, in

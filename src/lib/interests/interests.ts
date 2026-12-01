@@ -1,9 +1,11 @@
 import { FEATURES, OFFERS, getFeature, getOffer, type OfferId } from "@/lib/content/catalogue";
+import { SERVICE_OPTIONS } from "@/lib/content/services";
 
 /**
  * What the visitor has said they're interested in, gathered from the offer,
- * solution and feature controls and attached to their enquiry. Held in memory
- * for the visit only: no storage, no account.
+ * solution and feature controls and attached to their enquiry. Kept for the
+ * browser tab in sessionStorage (see InterestProvider), so a reload or a
+ * full-page navigation doesn't lose picks: no account, nothing on a server.
  *
  * The primary service mirrors the form's "What do you need?" select. Offers
  * and features are separate lists, so a later click never overwrites an
@@ -24,6 +26,8 @@ export type InterestAction =
   | { type: "set-service"; value: string }
   /** A solution card was clicked: fill the select only if it's still empty. */
   | { type: "suggest-service"; value: string }
+  /** Picks read back from sessionStorage after a reload. */
+  | { type: "restore"; state: unknown }
   | { type: "reset" };
 
 export const EMPTY_INTERESTS: InterestState = {
@@ -68,7 +72,36 @@ export function interestReducer(state: InterestState, action: InterestAction): I
       return { ...state, primaryService: action.value };
     case "suggest-service":
       return state.primaryService ? state : { ...state, primaryService: action.value };
+    case "restore":
+      return parseInterestState(action.state) ?? state;
     case "reset":
       return EMPTY_INTERESTS;
   }
+}
+
+/**
+ * Reads stored picks back, keeping only known offers, features and service
+ * options. Storage is the visitor's to edit, so nothing in it is trusted.
+ * Returns null when there is nothing usable.
+ */
+export function parseInterestState(value: unknown): InterestState | null {
+  if (typeof value !== "object" || value === null) return null;
+  const raw = value as Record<string, unknown>;
+  const strings = (list: unknown) =>
+    Array.isArray(list) ? list.filter((item): item is string => typeof item === "string") : [];
+
+  const offerIds = inOrder(
+    strings(raw.offerIds).flatMap((id) => getOffer(id)?.id ?? []),
+    OFFER_ORDER,
+  );
+  const featureIds = inOrder(
+    strings(raw.featureIds).filter((id) => getFeature(id) !== undefined),
+    FEATURE_ORDER,
+  );
+  const primaryService =
+    typeof raw.primaryService === "string" && SERVICE_OPTIONS.includes(raw.primaryService)
+      ? raw.primaryService
+      : "";
+
+  return { primaryService, offerIds, featureIds };
 }

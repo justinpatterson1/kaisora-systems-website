@@ -1,19 +1,28 @@
 export type NavItem = {
-  /** The homepage section's element id. */
-  id: string;
+  /** Where the link goes: a homepage section (`/#id`) or a page. */
+  href: string;
   label: string;
 };
 
+/** The feature catalogue's own page. */
+export const FEATURES_HREF = "/features";
+
 /**
- * The header navigation, in page order. Links are written as `/#id` so they
- * work from the case-study pages too; on the homepage they scroll in place.
+ * The header navigation, in the order a customer asks: what do you do and
+ * what does it cost, what have you done, what could mine have, how does it
+ * work, who are you, and the questions left over. Each label matches the
+ * heading it lands on ("Build your system" is the /features page's title).
+ * Contact has no nav link: "Start a project" beside it goes there. Homepage links are written
+ * as `/#id` so they work from every page; on the homepage they scroll in
+ * place. Keep the ids in step with the homepage sections.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { id: "work", label: "Work" },
-  { id: "solutions", label: "Solutions" },
-  { id: "features", label: "Features" },
-  { id: "process", label: "Process" },
-  { id: "founder", label: "About" },
+  { href: "/#offers", label: "Services & prices" },
+  { href: "/#work", label: "Work" },
+  { href: FEATURES_HREF, label: "Build your system" },
+  { href: "/#process", label: "How we work" },
+  { href: "/#founder", label: "About" },
+  { href: "/#faq", label: "FAQ" },
 ] as const;
 
 /** The one primary action, everywhere on the site. */

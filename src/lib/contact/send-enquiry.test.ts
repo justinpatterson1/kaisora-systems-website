@@ -18,6 +18,8 @@ function form(fields: Record<string, string | string[]>): FormData {
 const VALID = {
   name: "Sherry Baptiste",
   email: "sherry@example.com",
+  phone: "",
+  contactBy: "email",
   company: "",
   service: "E-commerce",
   message: "We sell jewellery and track stock in a spreadsheet.",
@@ -81,6 +83,52 @@ describe("sendEnquiry", () => {
     expect(state.status).toBe("invalid");
     expect(fetchMock).not.toHaveBeenCalled();
     if (state.status === "invalid") expect(state.values.message).toBe(VALID.message);
+  });
+
+  it("names the phone number and preferred channel in the email", async () => {
+    const state = await sendEnquiry(
+      { status: "idle" },
+      form({ ...VALID, phone: "+1 (868) 555-0123", contactBy: "whatsapp" }),
+    );
+    expect(state).toEqual({ status: "sent" });
+    const { text } = sentBody();
+    expect(text).toContain("Phone / WhatsApp: +1 (868) 555-0123");
+    expect(text).toContain("Reach them by: WhatsApp");
+  });
+
+  it("treats a missing contact method as email", async () => {
+    const state = await sendEnquiry({ status: "idle" }, form({ ...VALID, contactBy: "" }));
+    expect(state).toEqual({ status: "sent" });
+  });
+
+  it.each([
+    ["whatsapp", "Add your WhatsApp number so we can message you."],
+    ["call", "Add a number so we can call you."],
+  ])("asks for a number when the visitor wants %s", async (contactBy, message) => {
+    const state = await sendEnquiry({ status: "idle" }, form({ ...VALID, contactBy }));
+    expect(state.status).toBe("invalid");
+    if (state.status === "invalid") expect(state.errors.phone).toBe(message);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["555-01", "call me maybe", "+1 868 555 0123 ext 4"])(
+    "rejects the phone number %j",
+    async (phone) => {
+      const state = await sendEnquiry({ status: "idle" }, form({ ...VALID, phone }));
+      expect(state.status).toBe("invalid");
+      if (state.status === "invalid") expect(state.errors.phone).toBeDefined();
+    },
+  );
+
+  it("accepts a local seven-digit number", async () => {
+    const state = await sendEnquiry({ status: "idle" }, form({ ...VALID, phone: "555 0123" }));
+    expect(state).toEqual({ status: "sent" });
+  });
+
+  it("rejects a contact method that isn't offered", async () => {
+    const state = await sendEnquiry({ status: "idle" }, form({ ...VALID, contactBy: "fax" }));
+    expect(state.status).toBe("invalid");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("rejects a service that isn't offered", async () => {

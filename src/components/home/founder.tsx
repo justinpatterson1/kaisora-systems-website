@@ -17,7 +17,7 @@ export function Founder() {
     <section id="founder" className="section" aria-labelledby="founder-title">
       <div className="wrap">
         <h2 id="founder-title" className="section-title">
-          Who builds it
+          About Kaisora
         </h2>
         <Reveal className="founder">
           <div className="founder-id">

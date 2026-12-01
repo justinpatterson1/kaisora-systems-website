@@ -5,10 +5,16 @@ import { useActionState, useCallback } from "react";
 
 import { ArrowIcon } from "@/components/icons";
 import { useInterests } from "@/components/interests/interest-provider";
-import { MAX_LENGTH, TRAP_FIELD, type EnquiryField, type EnquiryState } from "@/lib/contact/enquiry";
+import {
+  CONTACT_METHODS,
+  MAX_LENGTH,
+  TRAP_FIELD,
+  type EnquiryField,
+  type EnquiryState,
+} from "@/lib/contact/enquiry";
 import { FEATURE_FIELD, OFFER_FIELD } from "@/lib/contact/interest-ids";
 import { sendEnquiry } from "@/lib/contact/send-enquiry";
-import { CONTACT_EMAIL } from "@/lib/content/contact";
+import { CONTACT_EMAIL, REPLY_TIME } from "@/lib/content/contact";
 import { SERVICE_OPTIONS } from "@/lib/content/services";
 
 import { AttachedInterests } from "./attached-interests";
@@ -54,8 +60,9 @@ export function ContactForm() {
       <div className="contact-form contact-sent" role="status">
         <p className="contact-sent-title">Thanks, your message is on its way.</p>
         <p>
-          We read every enquiry ourselves and will reply from{" "}
-          {CONTACT_EMAIL ?? "our studio inbox"}.
+          We read every enquiry ourselves and will reply {REPLY_TIME}, from{" "}
+          {CONTACT_EMAIL ?? "our studio inbox"}, or on WhatsApp or by phone if
+          you asked us to.
         </p>
       </div>
     );
@@ -106,6 +113,42 @@ export function ContactForm() {
             {...describe("email")}
           />
           {error("email")}
+        </div>
+      </div>
+
+      <div className="field-row">
+        <div className="field">
+          <label htmlFor="enquiry-phone">
+            Phone or WhatsApp <span className="field-optional">optional</span>
+          </label>
+          <input
+            id="enquiry-phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+1 868 555 0123"
+            maxLength={MAX_LENGTH.phone}
+            defaultValue={values?.phone}
+            {...describe("phone")}
+          />
+          {error("phone")}
+        </div>
+        <div className="field">
+          <label htmlFor="enquiry-contact-by">Best way to reach you</label>
+          <select
+            id="enquiry-contact-by"
+            name="contactBy"
+            defaultValue={values?.contactBy || "email"}
+            {...describe("contactBy")}
+          >
+            {CONTACT_METHODS.map((method) => (
+              <option key={method.value} value={method.value}>
+                {method.label}
+              </option>
+            ))}
+          </select>
+          {error("contactBy")}
         </div>
       </div>
 
@@ -185,6 +228,7 @@ export function ContactForm() {
           {pending ? "Sending…" : "Send message"}
           {!pending && <ArrowIcon width={14} height={14} />}
         </button>
+        <p className="contact-form-reply">We reply {REPLY_TIME}.</p>
         <p className="contact-form-status" role="alert">
           {"message" in state ? state.message : null}
         </p>

@@ -1,6 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
-import { Geist_Mono, Rethink_Sans } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { Rethink_Sans } from "next/font/google";
 
 import { InterestProvider } from "@/components/interests/interest-provider";
 import { RevealObserver } from "@/components/ui/reveal-observer";
@@ -18,15 +19,6 @@ const rethink = Rethink_Sans({
   weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-rethink",
-});
-
-/** Real system data (service names, environments, event logs) and the
-    KAISORA wordmark, which the brand sheet sets in a bold mono. */
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-geist-mono",
 });
 
 const SITE_TITLE = `${SITE_NAME} | ${SITE_TAGLINE}`;
@@ -90,7 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme={DEFAULT_THEME}
-      className={`${rethink.variable} ${geistMono.variable}`}
+      className={`${rethink.variable} ${GeistMono.variable}`}
       suppressHydrationWarning
     >
       <body>

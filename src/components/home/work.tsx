@@ -4,6 +4,9 @@ import Link from "next/link";
 import { ArrowIcon, ExternalIcon } from "@/components/icons";
 import { Reveal } from "@/components/ui";
 import { CASE_STUDIES, caseStudyHref } from "@/lib/content/case-studies";
+import { testimonialFor } from "@/lib/content/testimonials";
+
+import { ClientQuote } from "./client-quote";
 
 import { TagList } from "./tag-list";
 
@@ -20,7 +23,7 @@ export function Work() {
   const experience = CASE_STUDIES.filter((study) => study.kind === "proprietary");
 
   return (
-    <section id="work" className="section section-first" aria-labelledby="work-title">
+    <section id="work" className="section" aria-labelledby="work-title">
       <div className="wrap">
         <h2 id="work-title" className="section-title">
           Selected work
@@ -39,6 +42,7 @@ export function Work() {
                 Kaisora project · {featured.label}
               </p>
               <p>{featured.summary}</p>
+              <ClientQuote testimonial={testimonialFor(featured.slug)} />
               <TagList tags={featured.tags.slice(0, 5)} />
               <div className="featured-actions">
                 <Link href={caseStudyHref(featured)} className="btn btn-primary">
@@ -87,6 +91,7 @@ export function Work() {
                 Kaisora project · {study.label}
               </p>
               <p>{study.summary}</p>
+              <ClientQuote testimonial={testimonialFor(study.slug)} />
               <TagList tags={study.tags.slice(0, 5)} />
               <div className="featured-actions">
                 <Link href={caseStudyHref(study)} className="btn btn-primary">

@@ -23,37 +23,42 @@ export type SystemNode = {
 
 /**
  * The live system on the homepage: SherryBerries in production, drawn from
- * the same architecture as its case study (`case-studies.ts`). Every label is
- * a real part of that system — keep the two in step.
+ * the same architecture as its case study (`case-studies.ts`). Every node is
+ * a real part of that system — keep the two in step. Both lines are in a
+ * business owner's words (owner decision, 2026-11-30): the label says what
+ * the part is, `sub` what it does for the shop. The technology names live in
+ * the case study, one click away. `sub` never wraps: keep it to 18
+ * characters on the path and 16 on the narrower service nodes, or it clips
+ * at 1000px (system.test.ts holds the line).
  */
 export const SYSTEM_NAME = "sherryberries / production";
 
 /** The request path, left to right. */
 export const SYSTEM_PATH: readonly SystemNode[] = [
-  { label: "Customer", sub: "Web / Mobile", icon: PersonIcon },
-  { label: "Next.js app", sub: "Frontend", icon: AppIcon },
-  { label: "API routes", sub: "Serverless", icon: CodeIcon },
-  { label: "Prisma", sub: "ORM", icon: TriangleIcon },
-  { label: "PostgreSQL", sub: "Database", icon: DatabaseIcon },
+  { label: "Customer", sub: "Phone or computer", icon: PersonIcon },
+  { label: "Storefront", sub: "Where they shop", icon: AppIcon },
+  { label: "Order handling", sub: "Checks each order", icon: CodeIcon },
+  { label: "Data access", sub: "Saves every change", icon: TriangleIcon },
+  { label: "Database", sub: "Orders and stock", icon: DatabaseIcon },
 ];
 
-/** The services the API routes call, left to right. */
+/** The services order handling calls, left to right. */
 export const SYSTEM_SERVICES: readonly SystemNode[] = [
-  { label: "Auth.js", sub: "Authentication", icon: ShieldIcon },
-  { label: "WiPay payments", sub: "Payments", icon: CardIcon },
-  { label: "Resend email", sub: "Email", icon: MailIcon },
-  { label: "Cloudflare R2", sub: "Object storage", icon: CloudIcon },
-  /* The comp said "Caching"; the store uses Redis for rate limiting. */
-  { label: "Upstash Redis", sub: "Rate limiting", icon: LayersIcon },
-  { label: "Sentry", sub: "Error tracking", icon: AlertIcon },
+  { label: "Secure sign-in", sub: "Private accounts", icon: ShieldIcon },
+  { label: "Online payments", sub: "Card checkout", icon: CardIcon },
+  { label: "Order emails", sub: "Confirmations", icon: MailIcon },
+  { label: "File storage", sub: "Private receipts", icon: CloudIcon },
+  /* Rate limiting on sign-in, search and contact. */
+  { label: "Abuse protection", sub: "Limits spam", icon: LayersIcon },
+  { label: "Error alerts", sub: "Flags problems", icon: AlertIcon },
 ];
 
 /**
  * Events the strip cycles through, each something the real store does
- * (see the SherryBerries case study). Pairs: left, right.
+ * (see the SherryBerries case study), in plain words. Pairs: left, right.
  */
 export const SYSTEM_EVENTS: readonly (readonly [string, string])[] = [
-  ["checkout · stock reserved", "payment callback · idempotent"],
-  ["receipt uploaded · R2 private", "admin review · payment approved"],
-  ["order confirmed · email sent", "promo code · applied once"],
+  ["checkout · stock held", "payment · recorded once"],
+  ["receipt uploaded · kept private", "staff review · payment approved"],
+  ["order confirmed · email sent", "promo code · limit enforced"],
 ];
